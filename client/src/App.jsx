@@ -12,7 +12,7 @@ function App() {
   const login = async () => {
     setError("");
     try {
-      const res = await axios.post("http://localhost:5000/login", {
+      const res = await axios.post("https://handsome-achievement-production.up.railway.app/login", {
         email,
         password,
       });
@@ -23,7 +23,7 @@ function App() {
   };
 
   const loadPdf = async () => {
-    const res = await axios.get("http://localhost:5000/pdf", {
+    const res = await axios.get("https://handsome-achievement-production.up.railway.app/pdf", {
       headers: { Authorization: token },
       responseType: "blob",
     });
