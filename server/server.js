@@ -5,16 +5,17 @@ const path = require("path");
 const cors = require("cors");
 
 dotenv.config();
-const app = express();
 
+const app = express();
 app.use(express.json());
 app.use(cors());
 
+// ================= ENV =================
 const EMAIL = process.env.EMAIL;
 const PASSWORD = process.env.PASSWORD;
 const SECRET = process.env.JWT_SECRET;
 
-// 🔐 Login route
+// ================= LOGIN =================
 app.post("/login", (req, res) => {
   const { email, password } = req.body;
 
@@ -23,27 +24,42 @@ app.post("/login", (req, res) => {
     return res.json({ token });
   }
 
-  res.status(401).json({ message: "Invalid credentials" });
+  return res.status(401).json({ message: "Invalid credentials" });
 });
 
-// 🔒 Middleware
+// ================= AUTH MIDDLEWARE =================
 function auth(req, res, next) {
   const token = req.headers.authorization;
 
-  if (!token) return res.sendStatus(403);
+  if (!token) return res.status(403).json({ message: "No token" });
 
   try {
     jwt.verify(token, SECRET);
     next();
-  } catch {
-    res.sendStatus(401);
+  } catch (err) {
+    return res.status(401).json({ message: "Invalid token" });
   }
 }
 
-// 📄 Secure PDF route
+// ================= PDF ROUTE =================
 app.get("/pdf", auth, (req, res) => {
-  const filePath = path.join(__dirname, "storage", "MyAccountsPasswords.pdf");
+  const filePath = path.join(
+    __dirname,
+    "storage",
+    "MyAccountsPasswords.pdf"
+  );
+
   res.sendFile(filePath);
 });
 
-app.listen(5000, () => console.log("Server running on port 5000")); 
+// ================= HOME TEST =================
+app.get("/", (req, res) => {
+  res.send("API is running...");
+});
+
+// ================= PORT FIX (IMPORTANT FOR RAILWAY) =================
+const PORT = process.env.PORT || 5000;
+
+app.listen(PORT, () => {
+  console.log("Server running on port", PORT);
+});
